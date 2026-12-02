@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Kill Corona Virus{% endblock %} | Kill Corona Virus</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="{{ url_for('casos.inicio') }}">Kill Corona Virus</a>
+    {% if g.usuario %}
+    <nav>
+      <a href="{{ url_for('casos.nuevo_caso') }}">Registrar caso</a>
+      <a href="{{ url_for('casos.lista_casos') }}">Ver registros</a>
+      <span class="sesion">{{ g.usuario.usuario }} ({{ g.usuario.rol_texto }})</span>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="en-linea">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="enlace">Cerrar sesión</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+  <p class="aviso">Aplicación académica. Todos los datos son ficticios: no ingrese información de personas reales.</p>
+  <main>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensaje in mensajes %}
+        <div class="mensaje mensaje-{{ categoria }}" role="status">{{ mensaje }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+  <footer>Desarrollo Seguro CI3064 · Evaluación Sumativa 2</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

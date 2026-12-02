@@ -1,0 +1,15 @@
+== Caso A: dependencia vulnerable (Flask 3.0.3 / Werkzeug 3.0.6) ==
+-------- ------- --------------- ------------
+Found 9 known vulnerabilities in 2 packages
+Name     Version ID              Fix Versions
+flask    3.0.3   PYSEC-2026-2151 3.1.3
+werkzeug 3.0.6   PYSEC-2026-2044 3.1.5
+werkzeug 3.0.6   PYSEC-2026-2046 3.1.4
+werkzeug 3.0.6   PYSEC-2026-2320 3.1.6
+werkzeug 3.0.6   PYSEC-2026-4312 3.1.9
+código de salida: 1
+
+== Caso B: clave fija en app/config.py ==
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'clave-fija-de-prueba'
+   Location: app/config.py:26:17
+código de salida: 1

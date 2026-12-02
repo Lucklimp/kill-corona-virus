@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<section class="tarjeta angosta">
+  <h1>Iniciar sesión</h1>
+  {% if error %}<div class="mensaje mensaje-error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" action="{{ url_for('auth.login') }}" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="usuario">Usuario</label>
+    <input id="usuario" name="usuario" type="text" required maxlength="30" value="{{ usuario or '' }}" autocomplete="username">
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" required maxlength="128" autocomplete="current-password">
+    <div class="acciones"><button type="submit" class="boton">Ingresar</button></div>
+  </form>
+</section>
+{% endblock %}

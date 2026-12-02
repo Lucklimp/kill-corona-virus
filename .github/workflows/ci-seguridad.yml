@@ -1,0 +1,103 @@
+# Pipeline CI/CD de Kill Corona Virus (ES4 - criterio 3.1.5.3).
+# Cada etapa es una compuerta: si una falla, las siguientes no se ejecutan y,
+# con la protección de la rama main, el cambio no se puede integrar ni entregar.
+name: ci-seguridad
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read            # mínimo privilegio para el token del pipeline
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integracion:
+    name: 1 Integración
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Instalar dependencias fijadas
+        run: pip install -r requirements-seguridad.txt
+      - name: Verificar que el código compila
+        run: python -m compileall -q app
+
+  pruebas:
+    name: 2 Pruebas automatizadas
+    needs: integracion
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-seguridad.txt
+      - name: pytest (147 pruebas funcionales y de seguridad)
+        run: python -m pytest -q --junitxml=reporte-pytest.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reporte-pytest
+          path: reporte-pytest.xml
+
+  seguridad:
+    name: 3 Controles de seguridad
+    needs: integracion
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-seguridad.txt
+      - name: SAST - Bandit (falla ante cualquier hallazgo)
+        run: bandit -r app
+      - name: SCA - pip-audit (falla ante vulnerabilidades conocidas)
+        run: pip-audit -r requirements.txt --strict
+      - name: Preparar ambiente efímero con credenciales aleatorias
+        run: |
+          echo "KCV_SECRET_KEY=$(python -c 'import secrets;print(secrets.token_hex(32))')" >> "$GITHUB_ENV"
+          REG=$(python -c 'import secrets;print(secrets.token_urlsafe(18))')
+          SUP=$(python -c 'import secrets;print(secrets.token_urlsafe(18))')
+          echo "::add-mask::$REG"
+          echo "::add-mask::$SUP"
+          echo "KCV_PRUEBA_USUARIO=registrador.ci" >> "$GITHUB_ENV"
+          echo "KCV_PRUEBA_CLAVE=$REG" >> "$GITHUB_ENV"
+          echo "KCV_PRUEBA_SUPERVISOR=supervisor.ci" >> "$GITHUB_ENV"
+          echo "KCV_PRUEBA_CLAVE_SUP=$SUP" >> "$GITHUB_ENV"
+      - name: DAST - análisis dinámico sobre la app en ejecución
+        run: |
+          flask --app app init-db
+          flask --app app seed-demo
+          printf '%s\n%s\n' "$KCV_PRUEBA_CLAVE" "$KCV_PRUEBA_CLAVE" | flask --app app crear-usuario "$KCV_PRUEBA_USUARIO" --rol registrador
+          printf '%s\n%s\n' "$KCV_PRUEBA_CLAVE_SUP" "$KCV_PRUEBA_CLAVE_SUP" | flask --app app crear-usuario "$KCV_PRUEBA_SUPERVISOR" --rol supervisor
+          python run.py &
+          sleep 3
+          python seguridad/analisis_dinamico.py http://127.0.0.1:5000 .
+
+  entrega:
+    name: 4 Entrega a staging
+    needs: [pruebas, seguridad]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: staging      # ambiente definido en GitHub (puede exigir aprobación)
+    steps:
+      - uses: actions/checkout@v4
+      - name: Empaquetar versión sin secretos ni bases de datos
+        run: git archive --format=zip -o "kcv-${GITHUB_SHA::7}.zip" HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kcv-staging-${{ github.sha }}
+          path: kcv-*.zip
+          retention-days: 30

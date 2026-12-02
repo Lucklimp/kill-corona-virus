@@ -1,0 +1,12 @@
+# Dependencias con versiones fijas (verificadas con Python 3.12).
+# v1.1: actualizadas tras la auditoría con pip-audit (avisos PYSEC-2026-2151, -2046,
+# -2044, -2320, -4312, -2270 y -1845). Compatibles con Python 3.10+ en Linux y Windows 11.
+Flask==3.1.3
+Werkzeug==3.1.9
+Flask-WTF==1.2.1
+WTForms==3.2.1
+Flask-SQLAlchemy==3.1.1
+SQLAlchemy==2.0.36
+python-dotenv==1.2.2
+cryptography==50.0.2
+pytest==9.0.3

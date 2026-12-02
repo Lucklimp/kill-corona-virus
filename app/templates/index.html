@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+  <section class="tarjeta">
+    <h1>Registro de casos ficticios de coronavirus</h1>
+    <p>Esta aplicación permite registrar y consultar casos simulados con fines educativos.
+       Cada dato ingresado se valida en el servidor antes de guardarse.</p>
+    <p class="dato">Casos registrados: <strong>{{ total }}</strong></p>
+    <div class="acciones">
+      <a class="boton" href="{{ url_for('casos.nuevo_caso') }}">Registrar nuevo caso</a>
+      <a class="boton secundario" href="{{ url_for('casos.lista_casos') }}">Ver registros</a>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,41 @@
+Objetivo: http://127.0.0.1:5000 | autenticación presente: sí
+
+[OK      ] D01 La lista de casos exige autenticación
+           evidencia: GET /casos sin sesión -> HTTP 302 (Location: /login)
+[OK      ] D02 El formulario de registro exige autenticación
+           evidencia: GET /casos/nuevo sin sesión -> HTTP 302
+           (login de prueba -> HTTP 302)
+[OK      ] D03 Las páginas con datos no se guardan en caché
+           evidencia: Cache-Control en /casos: no-store, max-age=0
+[OK      ] D04 Cabeceras de seguridad presentes
+           evidencia: faltan: ninguna
+[OK      ] D05 Envío sin token CSRF es rechazado
+           evidencia: POST sin csrf_token -> HTTP 400
+[OK      ] D06 Contenido HTML se muestra escapado (sin XSS)
+           evidencia: registro KCV-8992 -> HTTP 302; script literal en la lista: no
+[OK      ] D07 Carga de inyección SQL no altera la base
+           evidencia: registro KCV-6435 -> HTTP 302; GET /casos posterior -> HTTP 200
+[OK      ] D08a Se rechaza dato personal en texto libre: «Paciente con rut 123456789»
+           evidencia: POST -> HTTP 422 (rechazado)
+[OK      ] D08b Se rechaza dato personal en texto libre: «Llamar al +56 2 2345 6789»
+           evidencia: POST -> HTTP 422 (rechazado)
+[OK      ] D09 Errores sin detalles internos
+           evidencia: 404 -> HTTP 404, sin traza
+[OK      ] D10 Métodos HTTP restringidos
+           evidencia: DELETE /casos -> HTTP 405
+[OK      ] D11 Bloqueo tras 5 intentos fallidos de inicio de sesión
+           evidencia: 6.º intento (con la clave correcta) -> HTTP 401, bloqueado
+[OK      ] D12a Un usuario sin privilegio no puede eliminar casos
+           evidencia: POST /casos/KCV-7045/eliminar -> HTTP 403
+[OK      ] D12b El supervisor puede suprimir un caso y deja de aparecer
+           evidencia: POST eliminar -> HTTP 302; aparece en la lista: no
+[OK      ] L01 instance/kcv.db no es legible por otros usuarios del sistema
+           evidencia: permisos 0o600
+[OK      ] L02 logs/kcv.log no es legible por otros usuarios del sistema
+           evidencia: permisos 0o600
+[OK      ] L03 Observaciones no se almacenan en texto claro
+           evidencia: lectura directa de kcv.db con sqlite3: 'gAAAAABrD4Rt5grLd2j2PxZuHLE5jKpDIVHztoCn5PGJIK2AZ1MMLDl1FXka…'
+[OK      ] L04 La bitácora no contiene los valores ingresados
+           evidencia: 18 líneas revisadas
+
+Resumen: 18 OK | 0 hallazgos

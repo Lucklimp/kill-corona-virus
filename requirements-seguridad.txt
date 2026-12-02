@@ -1,0 +1,4 @@
+# Herramientas de análisis de seguridad (solo para el equipo, no las usa la app).
+-r requirements.txt
+bandit==1.9.4
+pip-audit==2.10.1

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar caso{% endblock %}
+{% macro error(campo) -%}
+  {% if errores.get(campo) %}<p class="error" id="error-{{ campo }}">{{ errores[campo] }}</p>{% endif %}
+{%- endmacro %}
+{% block contenido %}
+<section class="tarjeta">
+  <h1>Registrar caso ficticio</h1>
+  {% if errores %}
+    <div class="mensaje mensaje-error" role="alert">El caso no se guardó. Revise los campos marcados.</div>
+  {% endif %}
+  <form method="post" action="{{ url_for('casos.nuevo_caso') }}" id="form-caso">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label for="codigo">Código del caso *</label>
+    <input id="codigo" name="codigo" type="text" required
+           maxlength="{{ reglas.CODIGO_LONGITUD }}" pattern="[Kk][Cc][Vv]-[0-9]{4}"
+           placeholder="{{ reglas.CODIGO_EJEMPLO }}" value="{{ valores.get('codigo') or '' }}"
+           class="{{ 'invalido' if errores.get('codigo') }}">
+    <small>Formato {{ reglas.CODIGO_EJEMPLO }}. No puede repetirse.</small>
+    {{ error('codigo') }}
+
+    <label for="alias">Alias ficticio *</label>
+    <input id="alias" name="alias" type="text" required data-sin-espacios
+           minlength="{{ reglas.ALIAS_MIN }}" maxlength="{{ reglas.ALIAS_MAX }}"
+           value="{{ valores.get('alias') or '' }}" class="{{ 'invalido' if errores.get('alias') }}">
+    <small>Entre {{ reglas.ALIAS_MIN }} y {{ reglas.ALIAS_MAX }} caracteres. No use nombres reales.</small>
+    {{ error('alias') }}
+
+    <label for="edad">Edad simulada *</label>
+    <input id="edad" name="edad" type="number" required step="1"
+           min="{{ reglas.EDAD_MIN }}" max="{{ reglas.EDAD_MAX }}"
+           value="{{ valores.get('edad') or '' }}" class="{{ 'invalido' if errores.get('edad') }}">
+    <small>Número entero entre {{ reglas.EDAD_MIN }} y {{ reglas.EDAD_MAX }}.</small>
+    {{ error('edad') }}
+
+    <label for="fecha_registro">Fecha ficticia de registro *</label>
+    <input id="fecha_registro" name="fecha_registro" type="date" required
+           min="{{ reglas.FECHA_MINIMA.isoformat() }}" max="{{ hoy }}"
+           value="{{ valores.get('fecha_registro') or '' }}" class="{{ 'invalido' if errores.get('fecha_registro') }}">
+    {{ error('fecha_registro') }}
+
+    <label for="estado">Estado del caso *</label>
+    <select id="estado" name="estado" required class="{{ 'invalido' if errores.get('estado') }}">
+      <option value="">Seleccione…</option>
+      {% for clave, texto in reglas.ESTADOS.items() %}
+        <option value="{{ clave }}" {{ 'selected' if valores.get('estado') == clave }}>{{ texto }}</option>
+      {% endfor %}
+    </select>
+    {{ error('estado') }}
+
+    <label for="region">Región o zona simulada *</label>
+    <select id="region" name="region" required class="{{ 'invalido' if errores.get('region') }}">
+      <option value="">Seleccione…</option>
+      {% for clave, texto in reglas.REGIONES.items() %}
+        <option value="{{ clave }}" {{ 'selected' if valores.get('region') == clave }}>{{ texto }}</option>
+      {% endfor %}
+    </select>
+    {{ error('region') }}
+
+    <label for="observaciones">Observaciones (opcional)</label>
+    <textarea id="observaciones" name="observaciones" rows="4" data-contador
+              maxlength="{{ reglas.OBSERVACIONES_MAX }}"
+              class="{{ 'invalido' if errores.get('observaciones') }}">{{ valores.get('observaciones') or '' }}</textarea>
+    <small><span id="contador-observaciones">0</span>/{{ reglas.OBSERVACIONES_MAX }} caracteres. No incluya RUT, correos ni teléfonos.</small>
+    {{ error('observaciones') }}
+
+    <div class="acciones">
+      <button type="submit" class="boton">Guardar caso</button>
+      <a class="boton secundario" href="{{ url_for('casos.lista_casos') }}">Ver registros</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/formulario.js') }}"></script>{% endblock %}

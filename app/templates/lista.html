@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block titulo %}Registros{% endblock %}
+{% block contenido %}
+<section class="tarjeta">
+  <h1>Casos ficticios registrados</h1>
+  {% if casos %}
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr><th>Código</th><th>Alias</th><th>Edad</th><th>Fecha</th><th>Estado</th><th>Región</th><th>Observaciones</th>{% if g.usuario.es_supervisor %}<th>Acción</th>{% endif %}</tr>
+        </thead>
+        <tbody>
+          {% for caso in casos %}
+            <tr>
+              <td>{{ caso.codigo }}</td>
+              <td>{{ caso.alias }}</td>
+              <td>{{ caso.edad }}</td>
+              <td>{{ caso.fecha_registro.strftime('%d-%m-%Y') }}</td>
+              <td>{{ caso.estado_texto }}</td>
+              <td>{{ caso.region_texto }}</td>
+              {% if g.usuario.es_supervisor %}
+                <td>{{ caso.observaciones or '—' }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('casos.eliminar_caso', codigo=caso.codigo) }}" data-confirmar="¿Eliminar definitivamente el caso {{ caso.codigo }}?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="boton peligro">Eliminar</button>
+                  </form>
+                </td>
+              {% else %}
+                <td class="reservado">Reservado al supervisor</td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="vacio">Aún no hay casos registrados.</p>
+  {% endif %}
+  <div class="acciones">
+    <a class="boton" href="{{ url_for('casos.nuevo_caso') }}">Registrar nuevo caso</a>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/lista.js') }}"></script>{% endblock %}

@@ -1,0 +1,18 @@
+2026-11-11 16:38:09,873 | INFO | USUARIO_CREADO | usuario=registrador.demo | rol=registrador
+2026-11-11 16:38:10,581 | INFO | USUARIO_CREADO | usuario=supervisor.demo | rol=supervisor
+2026-11-11 16:38:13,034 | INFO | LOGIN_OK | usuario=registrador.demo | rol=registrador
+2026-11-11 16:38:13,052 | WARNING | CSRF_RECHAZADO | motivo=The CSRF token is missing.
+2026-11-11 16:38:13,086 | INFO | CASO_CREADO | codigo=KCV-7833 | usuario=registrador.demo
+2026-11-11 16:38:13,100 | INFO | CASO_CREADO | codigo=KCV-7356 | usuario=registrador.demo
+2026-11-11 16:38:13,111 | INFO | VALIDACION_RECHAZADA | usuario=registrador.demo | campos=['observaciones']
+2026-11-11 16:38:13,119 | INFO | VALIDACION_RECHAZADA | usuario=registrador.demo | campos=['observaciones']
+2026-11-11 16:38:13,277 | WARNING | LOGIN_FALLIDO | usuario=registrador.demo | intento=1
+2026-11-11 16:38:13,384 | WARNING | LOGIN_FALLIDO | usuario=registrador.demo | intento=2
+2026-11-11 16:38:13,511 | WARNING | LOGIN_FALLIDO | usuario=registrador.demo | intento=3
+2026-11-11 16:38:13,636 | WARNING | LOGIN_FALLIDO | usuario=registrador.demo | intento=4
+2026-11-11 16:38:13,761 | WARNING | CUENTA_BLOQUEADA | usuario=registrador.demo | minutos=15
+2026-11-11 16:38:13,769 | WARNING | LOGIN_BLOQUEADO | usuario=registrador.demo
+2026-11-11 16:38:13,780 | INFO | CASO_CREADO | codigo=KCV-8936 | usuario=registrador.demo
+2026-11-11 16:38:13,786 | WARNING | ACCESO_DENEGADO | usuario=registrador.demo | ruta=/casos/KCV-8936/eliminar
+2026-11-11 16:38:13,915 | INFO | LOGIN_OK | usuario=supervisor.demo | rol=supervisor
+2026-11-11 16:38:13,926 | INFO | CASO_ELIMINADO | codigo=KCV-8936 | usuario=supervisor.demo

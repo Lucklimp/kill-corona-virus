@@ -1,0 +1,20 @@
+
+===== 1 Integración =====
+compileall OK
+
+===== 2 Pruebas =====
+============================= 147 passed in 3.53s ==============================
+
+===== 3a SAST Bandit =====
+Bandit: sin hallazgos
+
+===== 3b SCA pip-audit =====
+No known vulnerabilities found
+
+===== 3c DAST =====
+Usuario registrador.ci creado con rol registrador.
+Usuario supervisor.ci creado con rol supervisor.
+Resumen: 18 OK | 0 hallazgos
+
+===== 4 Entrega =====
+Todas las compuertas aprobadas: se empaqueta kcv-<sha>.zip para staging.
